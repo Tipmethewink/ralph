@@ -4,19 +4,19 @@ function ralph () {
 
     # Validate required arguments
     if [[ -z "$count" || -z "$escape_phrase" ]]; then
-        echo "Usage: ralph <count> <escape_phrase> [--timeout <secs>] [--unsafe] [claude_args...]"
+        echo "Usage: ralph <count> <escape_phrase> [--timeout <secs>] [--local] [claude_args...]"
         echo "  count         - Number of iterations to run"
         echo "  escape_phrase - Phrase to detect in output to stop early"
         return 1
     fi
 
     local timeout_secs=600
-    local unsafe=0
+    local run_local=0
     local docker_compose_file=~/git/claude-container/docker-compose.yml
 
-    # Default to unsafe mode if docker-compose.yml doesn't exist
+    # Default to local mode if docker-compose.yml doesn't exist
     if [[ ! -f "$docker_compose_file" ]]; then
-        unsafe=1
+        run_local=1
     fi
     local i
     local prompt
@@ -36,8 +36,8 @@ function ralph () {
                 timeout_secs=$2
                 shift 2
                 ;;
-            --unsafe)
-                unsafe=1
+            --local)
+                run_local=1
                 shift
                 ;;
             *)
@@ -63,7 +63,7 @@ function ralph () {
             if [[ -n "$job_pid" ]] && kill -0 "$job_pid" 2>/dev/null; then
                 kill -TERM "$job_pid" 2>/dev/null
                 # Also stop any running containers from this compose (if using docker)
-                if [[ $unsafe -eq 0 ]]; then
+                if [[ $run_local -eq 0 ]]; then
                     docker compose -f "$docker_compose_file" stop -t 1 2>/dev/null
                 fi
             fi
@@ -80,7 +80,7 @@ function ralph () {
         echo "Iteration $i / $count"
         echo ""
 
-        if [[ $unsafe -eq 1 ]]; then
+        if [[ $run_local -eq 1 ]]; then
             echo $prompt | timeout $timeout_secs claude -p --dangerously-skip-permissions --output-format stream-json --verbose "${claude_args[@]}" 2>&1 | tee $output | jq --unbuffered -Rrf "$stream" &
         else
             echo $prompt | timeout $timeout_secs docker compose -f "$docker_compose_file" run --rm -T claude claude -p --dangerously-skip-permissions --output-format stream-json --verbose "${claude_args[@]}" 2>&1 | tee $output | jq --unbuffered -Rrf "$stream" &

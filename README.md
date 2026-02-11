@@ -7,7 +7,7 @@ A bash function for running Claude CLI in a loop with automatic escape phrase de
 - Run Claude prompts multiple times in succession
 - Automatic stopping when an escape phrase is detected in output
 - Configurable timeout per iteration
-- Safe mode using Docker containers (default) or unsafe mode running directly
+- Docker container mode (default) or local mode running directly on the host
 - Graceful interrupt handling (single Ctrl-C waits for current job, double Ctrl-C kills immediately)
 
 ## Installation
@@ -38,7 +38,7 @@ echo "your prompt here" | ralph <count> <escape_phrase> [options] [claude_args..
 ### Options
 
 - `--timeout <seconds>` - Timeout per iteration (default: 600 seconds)
-- `--unsafe` - Run Claude directly instead of in a Docker container
+- `--local` - Run Claude directly on the host instead of in a Docker container
 
 ### Examples
 
@@ -54,10 +54,10 @@ Run with a custom timeout of 5 minutes:
 echo "Solve this complex problem" | ralph 10 "SOLUTION FOUND" --timeout 300
 ```
 
-Run in unsafe mode (without Docker):
+Run in local mode (without Docker):
 
 ```bash
-echo "Quick task" | ralph 3 "COMPLETE" --unsafe
+echo "Quick task" | ralph 3 "COMPLETE" --local
 ```
 
 Pass additional arguments to Claude:
@@ -68,7 +68,7 @@ echo "Help me with this" | ralph 5 "FINISHED" --model claude-3-opus
 
 ## Docker Setup
 
-By default, ralph runs Claude inside a Docker container using `~/git/claude-container/docker-compose.yml`. If this file doesn't exist, ralph automatically falls back to unsafe mode.
+By default, ralph runs Claude inside a Docker container using `~/git/claude-container/docker-compose.yml`. If this file doesn't exist, ralph automatically falls back to local mode.
 
 To use the containerized mode, ensure you have:
 

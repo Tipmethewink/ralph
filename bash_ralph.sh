@@ -1,6 +1,15 @@
 function ralph () {
     local count=$1
     local escape_phrase=$2
+
+    # Validate required arguments
+    if [[ -z "$count" || -z "$escape_phrase" ]]; then
+        echo "Usage: ralph <count> <escape_phrase> [--timeout <secs>] [--unsafe] [claude_args...]"
+        echo "  count         - Number of iterations to run"
+        echo "  escape_phrase - Phrase to detect in output to stop early"
+        return 1
+    fi
+
     local timeout_secs=600
     local unsafe=0
     local docker_compose_file=~/git/claude-container/docker-compose.yml

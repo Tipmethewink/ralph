@@ -72,6 +72,13 @@ function ralph () {
 
     trap '_ralph_cleanup' INT TERM
 
+    # Display mode
+    if [[ $run_local -eq 1 ]]; then
+        echo "Running in local mode"
+    else
+        echo "Running in container mode"
+    fi
+
     for ((i=1;i<=$count;++i))
     do
         [[ $interrupt_count -ge 1 ]] && break

@@ -70,6 +70,8 @@ echo "Help me with this" | ralph 5 "FINISHED" --model claude-3-opus
 
 By default, ralph runs Claude inside a Docker container using `~/git/claude-container/docker-compose.yml`. If this file doesn't exist, ralph automatically falls back to local mode.
 
+The code to build the optional container can be found at https://github.com/Tipmethewink/claude-container
+
 To use the containerized mode, ensure you have:
 
 1. Docker and Docker Compose installed
